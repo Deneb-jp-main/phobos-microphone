@@ -81,6 +81,13 @@ color: #777f8c;
 font-size: 12px;
 min-height: 20px;
 }
+
+#transcript {
+color: #aeb9c8;
+font-size: 14px;
+min-height: 24px;
+margin-top: 25px;
+}
 </style>
 </head>
 
@@ -93,12 +100,13 @@ min-height: 20px;
 <h1>Microphone Test</h1>
 
 <p class="description">
-Standalone audio capture component
+Standalone speech recognition component
 </p>
 
-<button id="micButton" aria-label="Start recording">
+<button id="micButton" aria-label="Start listening">
 祖
 </button>
+
 <p id="transcript">Waiting for speech...</p>
 
 <div class="status" id="status">
@@ -112,76 +120,55 @@ Press the button to begin.
 </div>
 
 <script>
+const micButton = document.getElementById('micButton');
 const status = document.getElementById('status');
 const note = document.getElementById('note');
-
-let stream = null;
-let recorder = null;
-
-micButton.addEventListener('click', async () => {
-
-if (recorder && recorder.state === 'recording') {
-recorder.stop();
-return;
-}
-
-try {
-
-status.textContent = 'REQUESTING ACCESS';
-note.textContent = 'Waiting for microphone permission...';
-
-stream = await navigator.mediaDevices.getUserMedia({
-audio: true
-});
-
-recorder = new MediaRecorder(stream);
-
-recorder.onstart = () => {
-status.textContent = 'RECORDING';
-note.textContent = 'Microphone is active.';
-micButton.textContent = '■';
-};
-
-recorder.onstop = () => {
-status.textContent = 'RECORDING STOPPED';
-note.textContent = 'Audio capture test completed.';
-micButton.textContent = '⌁';
-
-stream.getTracks().forEach(track => track.stop());
-stream = null;
-recorder = null;
-};
-
-recorder.start();
-
-} catch (error) {
-
-status.textContent = 'MICROPHONE ERROR';
-note.textContent = error.name + ': ' + error.message;
-
-}
-
-});
-const micButton = document.getElementById('micButton');
 const transcriptDisplay = document.getElementById('transcript');
 
 const SpeechRecognition =
 window.SpeechRecognition ||
 window.webkitSpeechRecognition;
 
+let recognition = null;
+let isListening = false;
+
 if (SpeechRecognition) {
-const recognition = new SpeechRecognition();
+
+recognition = new SpeechRecognition();
 
 recognition.lang = 'en-GB';
 recognition.continuous = false;
 recognition.interimResults = true;
 
 micButton.addEventListener('click', () => {
+
+if (isListening) {
+recognition.stop();
+return;
+}
+
+try {
 transcriptDisplay.textContent = 'Listening...';
+status.textContent = 'LISTENING';
+note.textContent = 'PHOBOS is listening.';
 recognition.start();
+
+} catch (error) {
+status.textContent = 'ERROR';
+note.textContent = error.message;
+}
+
 });
 
+recognition.onstart = () => {
+isListening = true;
+status.textContent = 'LISTENING';
+note.textContent = 'Speak now.';
+micButton.textContent = '■';
+};
+
 recognition.onresult = (event) => {
+
 let transcript = '';
 
 for (let i = 0; i < event.results.length; i++) {
@@ -189,21 +176,30 @@ transcript += event.results[i][0].transcript;
 }
 
 transcriptDisplay.textContent = transcript;
+
 };
 
 recognition.onerror = (event) => {
-transcriptDisplay.textContent =
-'Speech recognition error: ' + event.error;
+status.textContent = 'VOICE ERROR';
+note.textContent = event.error;
 };
 
 recognition.onend = () => {
-console.log('Speech recognition ended.');
+isListening = false;
+status.textContent = 'READY';
+note.textContent = 'Press the button to speak again.';
+micButton.textContent = '祖';
 };
 
 } else {
-transcriptDisplay.textContent =
+
+micButton.disabled = true;
+status.textContent = 'UNAVAILABLE';
+note.textContent =
 'Speech recognition is not supported in this browser.';
+
 }
+
 </script>
 
 </body>
