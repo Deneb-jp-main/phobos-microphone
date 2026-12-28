@@ -97,8 +97,9 @@ Standalone audio capture component
 </p>
 
 <button id="micButton" aria-label="Start recording">
-⌁
+祖
 </button>
+<p id="transcript">Waiting for speech...</p>
 
 <div class="status" id="status">
 READY
@@ -162,6 +163,48 @@ note.textContent = error.name + ': ' + error.message;
 }
 
 });
+const micButton = document.getElementById('micButton');
+const transcriptDisplay = document.getElementById('transcript');
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+const recognition = new SpeechRecognition();
+
+recognition.lang = 'en-GB';
+recognition.continuous = false;
+recognition.interimResults = true;
+
+micButton.addEventListener('click', () => {
+transcriptDisplay.textContent = 'Listening...';
+recognition.start();
+});
+
+recognition.onresult = (event) => {
+let transcript = '';
+
+for (let i = 0; i < event.results.length; i++) {
+transcript += event.results[i][0].transcript;
+}
+
+transcriptDisplay.textContent = transcript;
+};
+
+recognition.onerror = (event) => {
+transcriptDisplay.textContent =
+'Speech recognition error: ' + event.error;
+};
+
+recognition.onend = () => {
+console.log('Speech recognition ended.');
+};
+
+} else {
+transcriptDisplay.textContent =
+'Speech recognition is not supported in this browser.';
+}
 </script>
 
 </body>
