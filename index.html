@@ -130,6 +130,9 @@ window.SpeechRecognition ||
 window.webkitSpeechRecognition;
 
 let recognition = null;
+  const PHOBOS_ORIGIN = 
+new URLSearchParams(window.location.search).get('phobosOrigin');
+
 let isListening = false;
 
 if (SpeechRecognition) {
