@@ -177,6 +177,27 @@ transcript += event.results[i][0].transcript;
 
 transcriptDisplay.textContent = transcript;
 
+// Send only completed speech to PHOBOS
+const lastResult = event.results[event.results.length - 1];
+
+if (lastResult.isFinal) {
+
+if (!PHOBOS_ORIGIN || !window.opener) {
+status.textContent = 'CONNECTION ERROR';
+note.textContent = 'Could not connect to PHOBOS.';
+return;
+}
+
+window.opener.postMessage(
+{
+type: 'PHOBOS_TRANSCRIPT',
+transcript: transcript.trim()
+},
+PHOBOS_ORIGIN
+);
+
+}
+
 };
 
 recognition.onerror = (event) => {
