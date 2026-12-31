@@ -1,2 +1,2 @@
-# phobos-microphone
-Mic and audio capture for Phobos assistant
+# Corvus-microphone
+Mic and audio capture for Corvus assistant
