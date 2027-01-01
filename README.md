@@ -1,2 +1,2 @@
-# Corvus-microphone
-Mic and audio capture for Corvus assistant
+# Rhodess-microphone
+Mic and audio capture for Rhodes assistant
